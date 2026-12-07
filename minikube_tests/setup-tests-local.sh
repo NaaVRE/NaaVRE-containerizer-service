@@ -192,8 +192,10 @@ deploy_naavre(){
   cd naavre && helm dependency update && cd ../
   # Add the third-party Helm repos
   if [ "$DEPLOY_NAAAVRE" == "true" ]; then
-    if [ "$RUNS_FROM_NAAAVRE_HELM" == "true" ]; then
-      cd ../
+    # if we are in NaaVRE-helm/naavre go one level up to NaaVRE-helm and run deploy.sh repo-add
+    PWD=$(pwd)
+    if [ "$PWD" == *"/naavre" ]; then
+      cd ..
     fi
     ./deploy.sh repo-add
   fi
