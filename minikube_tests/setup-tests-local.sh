@@ -193,6 +193,7 @@ deploy_naavre(){
   # Add the third-party Helm repos
   if [ "$DEPLOY_NAAAVRE" == "true" ]; then
     echo '-------------------------'
+    pwd
     ls -lah
     echo '-------------------------'
     ./deploy.sh repo-add
