@@ -192,6 +192,9 @@ deploy_naavre(){
   cd naavre && helm dependency update && cd ../
   # Add the third-party Helm repos
   if [ "$DEPLOY_NAAAVRE" == "true" ]; then
+    echo '-------------------------'
+    ls -lah
+    echo '-------------------------'
     ./deploy.sh repo-add
   fi
   # Read CELL_GITHUB_TOKEN from dev.env if it exists
