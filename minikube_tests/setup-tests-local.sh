@@ -198,10 +198,6 @@ deploy_naavre(){
     if [ "$working_dir" == "naavre" ]; then
       cd ../
     fi
-    echo '------------------------------'
-    pwd
-    ls -lah
-    echo '------------------------------'
     ./deploy.sh repo-add
   fi
   # Read CELL_GITHUB_TOKEN from dev.env if it exists
