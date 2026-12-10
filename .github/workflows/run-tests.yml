@@ -92,5 +92,6 @@ jobs:
         run: |
           conda activate naavre-containerizer-service
           pip install pytest
+          conda install conda-forge::antlr4-tools
           conda install conda-forge::r-optparse r::r-jsonlite -y 
           pytest ${{ inputs.test }} -s --ignore=docker --ignore=cypress --no-header --log-cli-level=DEBUG -vv --tb=long ${{ inputs.pytest_extra_options }}
