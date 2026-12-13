@@ -1,7 +1,9 @@
 import json
+import io
 import logging
 import os
 import subprocess
+import tarfile
 import uuid
 from pathlib import Path
 from time import sleep
@@ -32,31 +34,53 @@ auth_token = os.getenv('AUTH_TOKEN')
 
 
 def download_files_from_github(repo_url, download_path):
-    repo_owner = repo_url.split('/')[3]
-    repo_name = repo_url.split('/')[4]
-    branch = repo_url.split('/')[6]
-    directory = repo_url.split('/')[7]
-    list_url = (f"https://api.github.com/repos/{repo_owner}/{repo_name}"
-                f"/contents/{directory}?ref={branch}")
-    response = requests.get(list_url)
-    if response.status_code == 200:
-        for item in response.json():
-            if item["type"] == "file":
-                file_url = item["download_url"]
-                file_response = requests.get(file_url)
-                if file_response.status_code == 200:
-                    # Save the file in the download path
-                    file_name = item["name"]
-                    file_path = os.path.join(download_path, file_name)
-                    with open(file_path, 'wb') as f:
-                        f.write(file_response.content)
-                else:
-                    raise Exception("Failed to fetch file. Status Code:",
-                                    file_response.status_code, "Response:",
-                                    file_response.text)
-    else:
-        raise Exception("Failed to fetch files. Status Code:",
+    repo_parts = repo_url.split('/')
+    if len(repo_parts) < 8 or repo_parts[5] != 'tree':
+        raise ValueError(f"Unsupported GitHub tree URL: {repo_url}")
+
+    repo_owner = repo_parts[3]
+    repo_name = repo_parts[4]
+    branch = repo_parts[6]
+    directory = '/'.join(repo_parts[7:]).strip('/')
+    target_prefix_suffix = f"{directory}/"
+
+    tarball_url = (f"https://codeload.github.com/{repo_owner}/"
+                   f"{repo_name}/tar.gz/{branch}")
+    response = requests.get(tarball_url, timeout=30)
+    if response.status_code != 200:
+        raise Exception("Failed to fetch repository archive. Status Code:",
                         response.status_code, "Response:", response.text)
+
+    downloaded_files = 0
+    with (tarfile.open(fileobj=io.BytesIO(response.content), mode='r:gz')
+          as tar):
+        for member in tar.getmembers():
+            if not member.isfile():
+                continue
+            member_path = member.name.split('/', maxsplit=1)
+            if len(member_path) != 2:
+                continue
+
+            relative_path = member_path[1]
+            if not relative_path.startswith(target_prefix_suffix):
+                continue
+
+            file_name = relative_path.removeprefix(target_prefix_suffix)
+            if '/' in file_name or not file_name:
+                continue
+
+            file_obj = tar.extractfile(member)
+            if file_obj is None:
+                continue
+
+            file_path = os.path.join(download_path, file_name)
+            with open(file_path, 'wb') as f:
+                f.write(file_obj.read())
+            downloaded_files += 1
+
+    if downloaded_files == 0:
+        raise Exception(f"Failed to find files in directory '{directory}' "
+                        f"for repo URL {repo_url}")
 
 
 def replace_cell_in_containerize_payload(containerize_payload, cell):
