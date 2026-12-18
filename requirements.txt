@@ -12,7 +12,7 @@ PyGitHub==2.11.0
 httpx==0.29.0
 pre-commit==4.7.0
 # ggshield==1.32.0
-pydantic-settings==2.16.3
+pydantic-settings==2.16.4
 jsonschema==4.26.0
 PyYAML==6.0.4
 rpy2==3.5.11
