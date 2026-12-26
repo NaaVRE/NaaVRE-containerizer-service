@@ -111,8 +111,11 @@ def get_base_image_tags(
         access_token: Annotated[dict, Depends(valid_access_token)],
         virtual_lab: str):
     vl_conf = settings.get_vl_config(virtual_lab)
-    base_image_tags = BaseImageTags(vl_conf.base_image_tags_url)
-    return base_image_tags.get_base_image_tags()
+    try:
+        base_image_tags = BaseImageTags(vl_conf.base_image_tags_url)
+        return base_image_tags.get_base_image_tags()
+    except IOError as e:
+        raise HTTPException(status_code=500, detail=str(e))
 
 
 def _get_containerizer(containerize_payload: ContainerizerPayload):

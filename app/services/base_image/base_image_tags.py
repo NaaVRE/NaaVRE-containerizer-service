@@ -41,7 +41,8 @@ class BaseImageTags:
         ) as e:
             logger.debug(f'Error loading base image tags from '
                          f'{base_image_tags_url}\n{e}')
-            raise IOError('Error loading base image tags')
+            raise IOError(f'Error loading base image tags from '
+                          f'{base_image_tags_url}\n{e}')
 
     def get_base_image_tags(self):
         return self.base_image_tags
